@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GoalRank — Level Up Your Life</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --primary: #4F46E5;
+    --primary-light: #6D63FF;
+    --primary-glow: rgba(79,70,229,0.4);
+    --accent: #06B6D4;
+    --accent-glow: rgba(6,182,212,0.3);
+    --gold: #F59E0B;
+    --silver: #9CA3AF;
+    --bronze: #CD7C2F;
+    --success: #10B981;
+    --danger: #EF4444;
+    --bg: #07080F;
+    --bg2: #0D0F1E;
+    --bg3: #111327;
+    --card: rgba(17,19,39,0.85);
+    --card-border: rgba(79,70,229,0.25);
+    --text: #E8EAFF;
+    --text-muted: #6B7280;
+    --text-dim: #9CA3AF;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Background ── */
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(79,70,229,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,70,229,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .bg-orb {
+    position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0;
+  }
+  .bg-orb-1 { width:600px; height:600px; background: rgba(79,70,229,0.12); top:-200px; left:-150px; }
+  .bg-orb-2 { width:500px; height:500px; background: rgba(6,182,212,0.08); bottom:-200px; right:-100px; }
+  .bg-orb-3 { width:350px; height:350px; background: rgba(245,158,11,0.05); top:40%; left:50%; transform:translateX(-50%); }
+
+  /* ── Header ── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(7,8,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--card-border);
+    padding: 0 2rem;
+  }
+  .header-inner {
+    max-width: 1280px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 68px;
+  }
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4rem; font-weight: 900;
+    background: linear-gradient(135deg, #6D63FF, #06B6D4);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 2px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon { font-size: 1.3rem; -webkit-text-fill-color: initial; }
+  .header-right { display: flex; align-items: center; gap: 1rem; }
+  .points-badge {
+    display: flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, rgba(79,70,229,0.2), rgba(6,182,212,0.1));
+    border: 1px solid var(--card-border);
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem; font-weight: 700;
+    color: var(--accent);
+  }
+  .points-badge .pts-label { color: var(--text-muted); font-size: 0.7rem; font-family: 'DM Sans', sans-serif; }
+  .user-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    border: none; cursor: pointer; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 700;
+    box-shadow: 0 0 16px var(--primary-glow);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .user-btn:hover { transform: scale(1.1); box-shadow: 0 0 24px var(--primary-glow); }
+
+  /* ── Premium Banner ── */
+  .premium-banner {
+    position: relative; z-index: 10;
+    background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(79,70,229,0.15));
+    border-bottom: 1px solid rgba(245,158,11,0.25);
+    padding: 10px 2rem; text-align: center;
+    font-size: 0.85rem; color: var(--text-dim);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .premium-banner.hidden { display: none; }
+  .btn-upgrade {
+    background: linear-gradient(135deg, var(--gold), #D97706);
+    border: none; border-radius: 20px; padding: 4px 14px;
+    font-size: 0.78rem; font-weight: 600; color: #1a1000;
+    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-upgrade:hover { transform: scale(1.05); box-shadow: 0 4px 16px rgba(245,158,11,0.4); }
+  .close-banner { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1rem; margin-left: 10px; }
+
+  /* ── Main Layout ── */
+  .main {
+    position: relative; z-index: 10;
+    max-width: 1280px; margin: 0 auto;
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    grid-template-rows: auto;
+    gap: 1.5rem;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(12px);
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .card:hover { border-color: rgba(79,70,229,0.45); }
+  .card-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-dim);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 0 8px var(--primary);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* ── Add Task ── */
+  .add-task-card { grid-column: 1; }
+  .add-task-body { padding: 1.5rem; }
+  .input-row { display: flex; gap: 10px; }
+  .task-input {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    outline: none;
+  }
+  .task-input::placeholder { color: var(--text-muted); }
+  .task-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-glow);
+  }
+  .btn-add {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    border: none; border-radius: var(--radius-sm);
+    padding: 12px 24px; color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+    box-shadow: 0 4px 20px var(--primary-glow);
+  }
+  .btn-add:hover { transform: translateY(-2px); box-shadow: 0 8px 28px var(--primary-glow); }
+  .btn-add:active { transform: translateY(0); }
+  .task-meta { margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .meta-badge {
+    font-size: 0.75rem; padding: 4px 10px; border-radius: 20px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text-muted); cursor: pointer; transition: all 0.2s;
+  }
+  .meta-badge.active, .meta-badge:hover {
+    background: rgba(79,70,229,0.2); border-color: var(--primary); color: var(--text);
+  }
+
+  /* ── Task List ── */
+  .task-list-card { grid-column: 1; }
+  .task-filters {
+    padding: 0 1.5rem 1rem;
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .filter-btn {
+    font-size: 0.78rem; padding: 5px 14px; border-radius: 20px;
+    background: transparent; border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text-muted); cursor: pointer; transition: all 0.2s;
+  }
+  .filter-btn.active { background: rgba(79,70,229,0.2); border-color: var(--primary); color: var(--text); }
+  .task-list { padding: 0 1.5rem 1.5rem; display: flex; flex-direction: column; gap: 10px; }
+  .task-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+    transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .task-item::before {
+    content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
+    background: var(--primary);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .task-item:hover { background: rgba(79,70,229,0.08); border-color: var(--card-border); }
+  .task-item:hover::before { opacity: 1; }
+  .task-item.completed { opacity: 0.6; }
+  .task-item.completed::before { background: var(--success); opacity: 1; }
+  .task-item.removing {
+    animation: taskRemove 0.4s forwards;
+  }
+  @keyframes taskRemove {
+    to { opacity: 0; transform: translateX(-30px); max-height: 0; padding: 0; margin: 0; }
+  }
+  .task-item.adding {
+    animation: taskAdd 0.4s ease-out;
+  }
+  @keyframes taskAdd {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .task-check {
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid rgba(79,70,229,0.4);
+    background: transparent; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.2s; font-size: 0.75rem;
+    color: transparent;
+  }
+  .task-check.checked {
+    background: var(--success); border-color: var(--success); color: white;
+  }
+  .task-info { flex: 1; min-width: 0; }
+  .task-name {
+    font-size: 0.92rem; font-weight: 500; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: all 0.2s;
+  }
+  .task-item.completed .task-name { text-decoration: line-through; color: var(--text-muted); }
+  .task-tags { display: flex; gap: 6px; margin-top: 4px; }
+  .task-tag {
+    font-size: 0.68rem; padding: 2px 8px; border-radius: 10px;
+    background: rgba(79,70,229,0.15); color: var(--primary-light);
+  }
+  .status-pill {
+    font-size: 0.7rem; padding: 3px 10px; border-radius: 20px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .status-pill.pending { background: rgba(245,158,11,0.1); color: var(--gold); border: 1px solid rgba(245,158,11,0.2); }
+  .status-pill.completed { background: rgba(16,185,129,0.1); color: var(--success); border: 1px solid rgba(16,185,129,0.2); }
+  .task-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .btn-task {
+    border: none; border-radius: 8px; padding: 6px 12px;
+    font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-complete { background: rgba(16,185,129,0.15); color: var(--success); border: 1px solid rgba(16,185,129,0.2); }
+  .btn-complete:hover { background: rgba(16,185,129,0.25); }
+  .btn-proof { background: rgba(6,182,212,0.15); color: var(--accent); border: 1px solid rgba(6,182,212,0.2); }
+  .btn-proof:hover { background: rgba(6,182,212,0.25); }
+  .btn-delete { background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid rgba(239,68,68,0.15); }
+  .btn-delete:hover { background: rgba(239,68,68,0.2); }
+  .proof-thumb {
+    width: 32px; height: 32px; border-radius: 6px; object-fit: cover;
+    border: 1px solid var(--card-border);
+  }
+  .empty-state {
+    text-align: center; padding: 3rem 1rem;
+    color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .empty-icon { font-size: 2.5rem; opacity: 0.4; }
+  .empty-text { font-size: 0.9rem; }
+
+  /* ── Sidebar ── */
+  .sidebar { grid-column: 2; grid-row: 1 / 4; display: flex; flex-direction: column; gap: 1.5rem; }
+
+  /* ── Stats ── */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 1.25rem; }
+  .stat-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: var(--radius-sm);
+    padding: 14px 12px; text-align: center;
+  }
+  .stat-num {
+    font-family: 'Orbitron', monospace; font-size: 1.4rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--primary-light), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    display: block;
+  }
+  .stat-label { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* ── Leaderboard ── */
+  .leaderboard-list { padding: 0 1rem 1rem; display: flex; flex-direction: column; gap: 8px; }
+  .lb-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.3s; cursor: default;
+    position: relative; overflow: hidden;
+  }
+  .lb-row:hover { background: rgba(79,70,229,0.08); }
+  .lb-row.rank-1 {
+    background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(245,158,11,0.04));
+    border-color: rgba(245,158,11,0.25);
+  }
+  .lb-row.rank-2 {
+    background: linear-gradient(135deg, rgba(156,163,175,0.1), rgba(156,163,175,0.03));
+    border-color: rgba(156,163,175,0.2);
+  }
+  .lb-row.rank-3 {
+    background: linear-gradient(135deg, rgba(205,124,47,0.1), rgba(205,124,47,0.03));
+    border-color: rgba(205,124,47,0.2);
+  }
+  .lb-rank {
+    font-family: 'Orbitron', monospace; font-size: 0.85rem; font-weight: 700;
+    width: 28px; text-align: center; flex-shrink: 0;
+  }
+  .lb-rank.r1 { color: var(--gold); }
+  .lb-rank.r2 { color: var(--silver); }
+  .lb-rank.r3 { color: var(--bronze); }
+  .lb-rank.rn { color: var(--text-muted); font-size: 0.75rem; }
+  .lb-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 700; color: white; flex-shrink: 0;
+  }
+  .lb-name { flex: 1; font-size: 0.85rem; font-weight: 500; color: var(--text); min-width: 0; }
+  .lb-name small { display: block; font-size: 0.68rem; color: var(--text-muted); }
+  .lb-points {
+    font-family: 'Orbitron', monospace; font-size: 0.78rem; font-weight: 700;
+    color: var(--accent); flex-shrink: 0;
+  }
+  .lb-crown { position: absolute; right: 8px; top: 8px; font-size: 0.7rem; opacity: 0.6; }
+
+  /* ── Rewards Panel ── */
+  .rewards-list { padding: 1rem; display: flex; flex-direction: column; gap: 8px; }
+  .reward-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: var(--radius-sm);
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: transform 0.2s;
+  }
+  .reward-row:hover { transform: translateX(4px); }
+  .reward-row.r1 { background: linear-gradient(135deg, rgba(245,158,11,0.1), transparent); border-color: rgba(245,158,11,0.2); }
+  .reward-row.r2 { background: linear-gradient(135deg, rgba(156,163,175,0.08), transparent); border-color: rgba(156,163,175,0.15); }
+  .reward-row.r3 { background: linear-gradient(135deg, rgba(205,124,47,0.08), transparent); border-color: rgba(205,124,47,0.15); }
+  .reward-medal { font-size: 1.3rem; }
+  .reward-info { flex: 1; }
+  .reward-place { font-size: 0.8rem; font-weight: 600; color: var(--text-dim); }
+  .reward-amount { font-family: 'Orbitron', monospace; font-size: 0.95rem; font-weight: 700; }
+  .reward-row.r1 .reward-amount { color: var(--gold); }
+  .reward-row.r2 .reward-amount { color: var(--silver); }
+  .reward-row.r3 .reward-amount { color: var(--bronze); }
+  .reward-badge { font-size: 0.68rem; padding: 2px 8px; border-radius: 10px; background: rgba(255,255,255,0.07); color: var(--text-muted); }
+
+  /* ── Premium Card ── */
+  .premium-card {
+    background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(79,70,229,0.15));
+    border: 1px solid rgba(245,158,11,0.25);
+    border-radius: var(--radius);
+    padding: 1.5rem; text-align: center;
+  }
+  .premium-icon { font-size: 2rem; margin-bottom: 8px; }
+  .premium-title { font-family: 'Orbitron', monospace; font-size: 0.85rem; letter-spacing: 2px; color: var(--gold); margin-bottom: 6px; }
+  .premium-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px; }
+  .premium-features { text-align: left; margin-bottom: 14px; }
+  .pf { font-size: 0.78rem; color: var(--text-dim); padding: 3px 0; display: flex; align-items: center; gap: 6px; }
+  .pf::before { content: '✦'; color: var(--gold); font-size: 0.6rem; }
+  .btn-premium {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold), #D97706);
+    border: none; border-radius: var(--radius-sm);
+    padding: 11px; color: #1a1000;
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(245,158,11,0.3);
+  }
+  .btn-premium:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(245,158,11,0.45); }
+  .payment-logos { margin-top: 10px; display: flex; justify-content: center; gap: 8px; }
+  .pay-logo {
+    font-size: 0.65rem; padding: 4px 10px; border-radius: 6px;
+    background: rgba(255,255,255,0.06); color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--bg3);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    width: 90%; max-width: 440px;
+    transform: scale(0.9); transition: transform 0.3s;
+  }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal-title { font-family: 'Orbitron', monospace; font-size: 0.9rem; color: var(--accent); letter-spacing: 2px; margin-bottom: 1rem; }
+  .modal-body { font-size: 0.88rem; color: var(--text-dim); line-height: 1.6; }
+  .upload-zone {
+    border: 2px dashed rgba(79,70,229,0.3); border-radius: var(--radius-sm);
+    padding: 2.5rem 1.5rem; text-align: center; margin: 1rem 0;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .upload-zone:hover { border-color: var(--primary); background: rgba(79,70,229,0.05); }
+  .upload-zone input { display: none; }
+  .upload-icon { font-size: 2rem; margin-bottom: 8px; }
+  .upload-text { font-size: 0.82rem; color: var(--text-muted); }
+  .upload-preview { margin-top: 12px; display: none; }
+  .upload-preview img { max-width: 100%; max-height: 160px; border-radius: 8px; object-fit: cover; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 1.2rem; }
+  .btn-modal {
+    flex: 1; border: none; border-radius: var(--radius-sm);
+    padding: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.87rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-modal-confirm { background: var(--primary); color: white; }
+  .btn-modal-confirm:hover { background: var(--primary-light); }
+  .btn-modal-cancel { background: rgba(255,255,255,0.07); color: var(--text-dim); }
+  .btn-modal-cancel:hover { background: rgba(255,255,255,0.12); }
+
+  /* ── Payment Modal ── */
+  .payment-options { display: flex; flex-direction: column; gap: 10px; margin: 1rem 0; }
+  .pay-option {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; border-radius: var(--radius-sm);
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.03);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .pay-option:hover { border-color: var(--primary); background: rgba(79,70,229,0.1); }
+  .pay-option.selected { border-color: var(--primary); background: rgba(79,70,229,0.15); }
+  .pay-icon-box { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+  .pay-click .pay-icon-box { background: linear-gradient(135deg, #0095FF, #004EB3); }
+  .pay-payme .pay-icon-box { background: linear-gradient(135deg, #00CC66, #00994D); }
+  .pay-info { flex: 1; }
+  .pay-name { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+  .pay-desc { font-size: 0.72rem; color: var(--text-muted); }
+  .pay-price { font-family: 'Orbitron', monospace; font-size: 0.85rem; color: var(--gold); font-weight: 700; }
+  .pay-radio { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--text-muted); flex-shrink: 0; }
+  .pay-option.selected .pay-radio { border-color: var(--primary); background: var(--primary); }
+  .pay-note { font-size: 0.75rem; color: var(--text-muted); text-align: center; margin-top: 6px; }
+
+  /* ── Toast ── */
+  .toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 300; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--bg3); border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm); padding: 12px 18px;
+    font-size: 0.85rem; color: var(--text); min-width: 220px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    display: flex; align-items: center; gap: 10px;
+    animation: toastIn 0.3s ease-out;
+  }
+  .toast.success { border-left: 3px solid var(--success); }
+  .toast.info { border-left: 3px solid var(--accent); }
+  .toast.warning { border-left: 3px solid var(--gold); }
+  @keyframes toastIn { from { opacity:0; transform: translateX(30px); } to { opacity:1; transform: translateX(0); } }
+  @keyframes toastOut { to { opacity:0; transform: translateX(30px); } }
+
+  /* ── Points Popup ── */
+  .pts-popup {
+    position: fixed; font-family: 'Orbitron', monospace; font-weight: 700;
+    color: var(--gold); font-size: 1.1rem; pointer-events: none; z-index: 400;
+    text-shadow: 0 0 20px rgba(245,158,11,0.8);
+    animation: ptsFloat 1.5s ease-out forwards;
+  }
+  @keyframes ptsFloat { 
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-60px); }
+  }
+
+  /* ── XP Bar ── */
+  .xp-section { padding: 0 1.5rem 1rem; }
+  .xp-label { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 6px; }
+  .xp-bar { height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 3px; transition: width 0.6s ease; }
+
+  /* ── Streak ── */
+  .streak-row { display: flex; gap: 6px; padding: 0 1.5rem 1rem; }
+  .streak-day {
+    flex: 1; height: 28px; border-radius: 6px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.58rem; color: var(--text-muted); letter-spacing: 0.5px;
+    transition: all 0.3s;
+  }
+  .streak-day.active { background: linear-gradient(135deg, var(--primary), var(--accent)); border-color: transparent; color: white; font-weight: 700; }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { grid-column: 1; grid-row: auto; }
+  }
+  @media (max-width: 600px) {
+    .main { padding: 1rem; }
+    .header-inner { padding: 0; }
+    header { padding: 0 1rem; }
+    .input-row { flex-direction: column; }
+    .task-actions { flex-wrap: wrap; }
+  }
+
+  /* ── Animations ── */
+  .fade-in { animation: fadeIn 0.5s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card { animation: fadeIn 0.5s ease-out; }
+
+  /* Stagger sidebar cards */
+  .sidebar > .card:nth-child(1) { animation-delay: 0.1s; }
+  .sidebar > .card:nth-child(2) { animation-delay: 0.2s; }
+  .sidebar > .card:nth-child(3) { animation-delay: 0.3s; }
+  .sidebar > .card:nth-child(4) { animation-delay: 0.4s; }
+
+  /* ── Level Badge ── */
+  .level-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, rgba(79,70,229,0.2), rgba(6,182,212,0.1));
+    border: 1px solid rgba(79,70,229,0.3); border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 0.72rem; font-family: 'Orbitron', monospace; color: var(--primary-light);
+  }
+  .level-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 6px var(--primary); }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="bg-orb bg-orb-3"></div>
+
+<!-- Premium Banner -->
+<div class="premium-banner" id="premiumBanner">
+  ⚡ Unlock full features with GoalRank Premium — leaderboard rewards + unlimited tasks
+  <button class="btn-upgrade" onclick="openPaymentModal()">Upgrade Now</button>
+  <button class="close-banner" onclick="closeBanner()">✕</button>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">⚡</span> GOALRANK
+    </div>
+    <div class="header-right">
+      <div class="points-badge">
+        <span class="pts-label">POINTS</span>
+        <span id="headerPoints">0</span>
+      </div>
+      <div class="level-badge">
+        <span class="level-dot"></span>
+        <span id="levelLabel">Novice</span>
+      </div>
+      <button class="user-btn" id="userInitial">U</button>
+    </div>
+  </div>
+</header>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Add Task Card -->
+  <div class="card add-task-card">
+    <div class="card-header">
+      <span class="card-title"><span class="dot"></span> NEW QUEST</span>
+      <span id="taskCount" style="font-size:0.75rem;color:var(--text-muted)">0 tasks</span>
+    </div>
+    <div class="add-task-body">
+      <div class="input-row">
+        <input class="task-input" id="taskInput" type="text" placeholder="Enter your daily task or goal…" maxlength="120"/>
+        <button class="btn-add" onclick="addTask()">+ Add Task</button>
+      </div>
+      <div class="task-meta">
+        <span class="meta-badge active" data-cat="general" onclick="selectCat(this)">📋 General</span>
+        <span class="meta-badge" data-cat="fitness" onclick="selectCat(this)">💪 Fitness</span>
+        <span class="meta-badge" data-cat="learning" onclick="selectCat(this)">📚 Learning</span>
+        <span class="meta-badge" data-cat="work" onclick="selectCat(this)">💼 Work</span>
+        <span class="meta-badge" data-cat="health" onclick="selectCat(this)">🌿 Health</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task List Card -->
+  <div class="card task-list-card">
+    <div class="card-header">
+      <span class="card-title"><span class="dot"></span> ACTIVE QUESTS</span>
+      <div style="display:flex;gap:6px">
+        <span id="completedBadge" style="font-size:0.72rem;color:var(--success)">0 done</span>
+      </div>
+    </div>
+    <div class="task-filters">
+      <button class="filter-btn active" onclick="filterTasks('all', this)">All</button>
+      <button class="filter-btn" onclick="filterTasks('pending', this)">Pending</button>
+      <button class="filter-btn" onclick="filterTasks('completed', this)">Completed</button>
+    </div>
+    <div class="task-list" id="taskList">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🎯</div>
+        <div class="empty-text">No quests yet. Add your first task above!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+
+    <!-- Stats -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><span class="dot"></span> YOUR STATS</span>
+      </div>
+      <div class="xp-section">
+        <div class="xp-label"><span id="xpLabel">XP to next level</span><span id="xpVal">0 / 500</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+      </div>
+      <div class="streak-row" id="streakRow">
+        <div class="streak-day active">M</div>
+        <div class="streak-day">T</div>
+        <div class="streak-day">W</div>
+        <div class="streak-day">T</div>
+        <div class="streak-day">F</div>
+        <div class="streak-day">S</div>
+        <div class="streak-day">S</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box"><span class="stat-num" id="statPoints">0</span><span class="stat-label">Total Points</span></div>
+        <div class="stat-box"><span class="stat-num" id="statDone">0</span><span class="stat-label">Completed</span></div>
+        <div class="stat-box"><span class="stat-num" id="statStreak">1</span><span class="stat-label">Day Streak</span></div>
+        <div class="stat-box"><span class="stat-num" id="statRank">—</span><span class="stat-label">Rank</span></div>
+      </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><span class="dot"></span> LEADERBOARD</span>
+        <span style="font-size:0.7rem;color:var(--text-muted)">This Week</span>
+      </div>
+      <div class="leaderboard-list" id="leaderboardList"></div>
+    </div>
+
+    <!-- Weekly Rewards -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><span class="dot"></span> WEEKLY REWARDS</span>
+      </div>
+      <div class="rewards-list">
+        <div class="reward-row r1">
+          <span class="reward-medal">🥇</span>
+          <div class="reward-info">
+            <div class="reward-place">1st Place</div>
+            <div class="reward-amount">30,000 UZS</div>
+          </div>
+          <span class="reward-badge">Cash</span>
+        </div>
+        <div class="reward-row r2">
+          <span class="reward-medal">🥈</span>
+          <div class="reward-info">
+            <div class="reward-place">2nd Place</div>
+            <div class="reward-amount">20,000 UZS</div>
+          </div>
+          <span class="reward-badge">Cash</span>
+        </div>
+        <div class="reward-row r3">
+          <span class="reward-medal">🥉</span>
+          <div class="reward-info">
+            <div class="reward-place">3rd Place</div>
+            <div class="reward-amount">10,000 UZS</div>
+          </div>
+          <span class="reward-badge">Cash</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Premium Card (shown if not premium) -->
+    <div class="premium-card" id="premiumCard">
+      <div class="premium-icon">👑</div>
+      <div class="premium-title">GOALRANK PREMIUM</div>
+      <div class="premium-desc">Unlock your full potential and compete for weekly cash prizes.</div>
+      <div class="premium-features">
+        <div class="pf">Unlimited daily tasks</div>
+        <div class="pf">Reward eligibility</div>
+        <div class="pf">Proof verification badge</div>
+        <div class="pf">Advanced analytics</div>
+        <div class="pf">Priority leaderboard ranking</div>
+      </div>
+      <button class="btn-premium" onclick="openPaymentModal()">⚡ Upgrade to Premium</button>
+      <div class="payment-logos">
+        <span class="pay-logo">💳 Click</span>
+        <span class="pay-logo">💚 Payme</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Upload Proof Modal -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal">
+    <div class="modal-title">📸 UPLOAD PROOF</div>
+    <div class="modal-body">
+      Attach evidence of your completed task to earn your verification badge and bonus points.
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+        <input type="file" id="fileInput" accept="image/*,video/*,.pdf" onchange="handleFileSelect(event)"/>
+        <div class="upload-icon">📤</div>
+        <div class="upload-text">Click to upload image or drag & drop<br><small style="color:var(--text-muted)">JPG, PNG, MP4, PDF — max 10MB</small></div>
+      </div>
+      <div class="upload-preview" id="uploadPreview">
+        <img id="previewImg" src="" alt="Preview"/>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal btn-modal-cancel" onclick="closeModal('uploadModal')">Cancel</button>
+      <button class="btn-modal btn-modal-confirm" onclick="confirmUpload()">Submit Proof (+50 pts)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal">
+    <div class="modal-title">👑 UPGRADE TO PREMIUM</div>
+    <div class="modal-body">
+      Choose your payment method to unlock GoalRank Premium features.
+      <div class="payment-options">
+        <div class="pay-option pay-click selected" id="payClick" onclick="selectPayment('click')">
+          <div class="pay-icon-box">💳</div>
+          <div class="pay-info">
+            <div class="pay-name">Click</div>
+            <div class="pay-desc">Pay via Click payment system</div>
+          </div>
+          <div class="pay-price">49,000 UZS/mo</div>
+          <div class="pay-radio"></div>
+        </div>
+        <div class="pay-option pay-payme" id="payPayme" onclick="selectPayment('payme')">
+          <div class="pay-icon-box">💚</div>
+          <div class="pay-info">
+            <div class="pay-name">Payme</div>
+            <div class="pay-desc">Pay via Payme payment system</div>
+          </div>
+          <div class="pay-price">49,000 UZS/mo</div>
+          <div class="pay-radio"></div>
+        </div>
+      </div>
+      <div class="pay-note">⚠️ Payment integration is currently in demo mode. No real charges will be made.</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal btn-modal-cancel" onclick="closeModal('paymentModal')">Cancel</button>
+      <button class="btn-modal btn-modal-confirm" onclick="confirmPayment()">Proceed to Payment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let state = {
+  tasks: [],
+  points: 0,
+  completedCount: 0,
+  streak: 1,
+  level: 1,
+  isPremium: false,
+  currentFilter: 'all',
+  selectedCategory: 'general',
+  currentProofTaskId: null,
+  selectedPayment: 'click',
+  username: 'You',
+  leaderboard: [
+    { name: 'SaidAli', points: 2840, streak: 12, avatar: 'SA' },
+    { name: 'NozimB', points: 2210, streak: 8, avatar: 'NB' },
+    { name: 'ZulfiyaK', points: 1990, streak: 6, avatar: 'ZK' },
+    { name: 'TimurR', points: 1560, streak: 5, avatar: 'TR' },
+    { name: 'DiloromM', points: 1230, streak: 3, avatar: 'DM' },
+    { name: 'OtabekN', points: 980, streak: 4, avatar: 'ON' },
+    { name: 'SabohatA', points: 720, streak: 2, avatar: 'SA' },
+  ]
+};
+
+const LEVELS = [
+  { min: 0, label: 'Novice', next: 500 },
+  { min: 500, label: 'Apprentice', next: 1200 },
+  { min: 1200, label: 'Warrior', next: 2500 },
+  { min: 2500, label: 'Champion', next: 5000 },
+  { min: 5000, label: 'Legend', next: 10000 },
+  { min: 10000, label: 'Grandmaster', next: Infinity },
+];
+
+const CAT_ICONS = { general:'📋', fitness:'💪', learning:'📚', work:'💼', health:'🌿' };
+const CAT_POINTS = { general: 100, fitness: 150, learning: 120, work: 130, health: 140 };
+
+// Load from localStorage
+function loadState() {
+  const saved = localStorage.getItem('goalrank_state');
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    state = { ...state, ...parsed };
+  }
+}
+
+function saveState() {
+  localStorage.setItem('goalrank_state', JSON.stringify({
+    tasks: state.tasks,
+    points: state.points,
+    completedCount: state.completedCount,
+    streak: state.streak,
+    level: state.level,
+    isPremium: state.isPremium,
+    username: state.username,
+  }));
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+function init() {
+  loadState();
+  // Prompt for username if not set
+  if (!state.username || state.username === 'You') {
+    const name = prompt("Welcome to GoalRank! Enter your username:");
+    state.username = name && name.trim() ? name.trim() : 'Player';
+    document.getElementById('userInitial').textContent = state.username[0].toUpperCase();
+    saveState();
+  } else {
+    document.getElementById('userInitial').textContent = state.username[0].toUpperCase();
+  }
+
+  // Add sample tasks on first load
+  if (state.tasks.length === 0) {
+    const samples = [
+      { name: '30-min morning run', cat: 'fitness' },
+      { name: 'Read 20 pages of a book', cat: 'learning' },
+      { name: 'Complete project report', cat: 'work' },
+    ];
+    samples.forEach(s => {
+      state.tasks.push({ id: Date.now() + Math.random(), name: s.name, cat: s.cat, status: 'pending', proof: null, createdAt: new Date().toISOString() });
+    });
+    saveState();
+  }
+
+  updateLeaderboardWithUser();
+  renderAll();
+  initDragDrop();
+}
+
+// ═══════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════
+function renderAll() {
+  renderTasks();
+  renderLeaderboard();
+  updateStats();
+}
+
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  const empty = document.getElementById('emptyState');
+  const filter = state.currentFilter;
+  
+  let filtered = state.tasks;
+  if (filter === 'pending') filtered = state.tasks.filter(t => t.status === 'pending');
+  if (filter === 'completed') filtered = state.tasks.filter(t => t.status === 'completed');
+
+  if (filtered.length === 0) {
+    empty.style.display = 'flex';
+  } else {
+    empty.style.display = 'none';
+  }
+
+  // Remove old items (not re-animate everything)
+  const existingIds = new Set(Array.from(list.querySelectorAll('.task-item')).map(el => el.dataset.id));
+  const newIds = new Set(filtered.map(t => String(t.id)));
+
+  // Remove deleted
+  list.querySelectorAll('.task-item').forEach(el => {
+    if (!newIds.has(el.dataset.id)) el.remove();
+  });
+
+  // Rebuild or update
+  filtered.forEach((task, idx) => {
+    let el = list.querySelector(`[data-id="${task.id}"]`);
+    if (!el) {
+      el = createTaskEl(task);
+      list.appendChild(el);
+      el.classList.add('adding');
+      setTimeout(() => el.classList.remove('adding'), 400);
+    } else {
+      updateTaskEl(el, task);
+    }
+  });
+
+  document.getElementById('taskCount').textContent = `${state.tasks.length} task${state.tasks.length !== 1 ? 's' : ''}`;
+  const done = state.tasks.filter(t => t.status === 'completed').length;
+  document.getElementById('completedBadge').textContent = `${done} done`;
+}
+
+function createTaskEl(task) {
+  const el = document.createElement('div');
+  el.className = `task-item${task.status === 'completed' ? ' completed' : ''}`;
+  el.dataset.id = task.id;
+  el.innerHTML = taskHTML(task);
+  return el;
+}
+
+function updateTaskEl(el, task) {
+  el.className = `task-item${task.status === 'completed' ? ' completed' : ''}`;
+  el.innerHTML = taskHTML(task);
+}
+
+function taskHTML(task) {
+  const icon = CAT_ICONS[task.cat] || '📋';
+  const pts = CAT_POINTS[task.cat] || 100;
+  return `
+    <div class="task-check ${task.status === 'completed' ? 'checked' : ''}" onclick="toggleTask(${task.id})">
+      ${task.status === 'completed' ? '✓' : ''}
+    </div>
+    <div class="task-info">
+      <div class="task-name">${escapeHtml(task.name)}</div>
+      <div class="task-tags">
+        <span class="task-tag">${icon} ${task.cat}</span>
+        <span class="task-tag">+${pts} pts</span>
+        ${task.proof ? '<span class="task-tag" style="color:var(--success);background:rgba(16,185,129,0.1)">✓ Proof</span>' : ''}
+      </div>
+    </div>
+    ${task.proof ? `<img class="proof-thumb" src="${task.proof}" alt="proof"/>` : ''}
+    <span class="status-pill ${task.status}">${task.status === 'pending' ? 'Pending' : 'Done'}</span>
+    <div class="task-actions">
+      ${task.status === 'pending' ? `<button class="btn-task btn-complete" onclick="completeTask(${task.id})">✓ Done</button>` : ''}
+      <button class="btn-task btn-proof" onclick="openUploadModal(${task.id})">📸</button>
+      <button class="btn-task btn-delete" onclick="deleteTask(${task.id})">✕</button>
+    </div>
+  `;
+}
+
+function renderLeaderboard() {
+  updateLeaderboardWithUser();
+  const sorted = [...state.leaderboard].sort((a,b) => b.points - a.points);
+  const list = document.getElementById('leaderboardList');
+  list.innerHTML = '';
+  
+  sorted.forEach((entry, i) => {
+    const rank = i + 1;
+    const isUser = entry.name === state.username;
+    const rankClass = rank <= 3 ? `rank-${rank}` : '';
+    const rankLabel = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
+    const rankClass2 = rank === 1 ? 'r1' : rank === 2 ? 'r2' : rank === 3 ? 'r3' : 'rn';
+    
+    list.innerHTML += `
+      <div class="lb-row ${rankClass} ${isUser ? 'fade-in' : ''}" style="${isUser ? 'border-color:rgba(79,70,229,0.45);' : ''}">
+        ${rank === 1 ? '<span class="lb-crown">👑</span>' : ''}
+        <div class="lb-rank ${rankClass2}">${rankLabel}</div>
+        <div class="lb-avatar" style="${isUser ? 'background:linear-gradient(135deg,#4F46E5,#06B6D4)' : ''}">${entry.avatar}</div>
+        <div class="lb-name">
+          ${escapeHtml(entry.name)} ${isUser ? '(you)' : ''}
+          <small>🔥 ${entry.streak || 0} day streak</small>
+        </div>
+        <div class="lb-points">${entry.points.toLocaleString()}</div>
+      </div>
+    `;
+  });
+
+  // Update user rank in stats
+  const myRank = sorted.findIndex(e => e.name === state.username) + 1;
+  document.getElementById('statRank').textContent = myRank > 0 ? `#${myRank}` : '—';
+}
+
+function updateLeaderboardWithUser() {
+  const existing = state.leaderboard.find(e => e.name === state.username);
+  if (existing) {
+    existing.points = state.points;
+    existing.streak = state.streak;
+  } else {
+    state.leaderboard.push({
+      name: state.username,
+      points: state.points,
+      streak: state.streak,
+      avatar: state.username.slice(0,2).toUpperCase()
+    });
+  }
+}
+
+function updateStats() {
+  document.getElementById('headerPoints').textContent = state.points.toLocaleString();
+  document.getElementById('statPoints').textContent = state.points.toLocaleString();
+  document.getElementById('statDone').textContent = state.completedCount;
+  document.getElementById('statStreak').textContent = state.streak;
+
+  // Level
+  const lvl = LEVELS.filter(l => state.points >= l.min).pop();
+  const nextLvl = LEVELS[LEVELS.indexOf(lvl) + 1] || lvl;
+  const progress = lvl.next === Infinity ? 100 : Math.min(100, ((state.points - lvl.min) / (lvl.next - lvl.min)) * 100);
+  document.getElementById('levelLabel').textContent = lvl.label;
+  document.getElementById('xpLabel').textContent = `${lvl.label}`;
+  document.getElementById('xpVal').textContent = `${state.points.toLocaleString()} / ${lvl.next === Infinity ? '∞' : lvl.next.toLocaleString()}`;
+  document.getElementById('xpFill').style.width = progress + '%';
+}
+
+// ═══════════════════════════════════════════════
+// TASK ACTIONS
+// ═══════════════════════════════════════════════
+function addTask() {
+  const input = document.getElementById('taskInput');
+  const name = input.value.trim();
+  if (!name) { input.focus(); return; }
+
+  const FREE_LIMIT = 5;
+  if (!state.isPremium && state.tasks.filter(t => t.status === 'pending').length >= FREE_LIMIT) {
+    showToast('⭐ Free plan limited to 5 active tasks. Upgrade to Premium!', 'warning');
+    openPaymentModal();
+    return;
+  }
+
+  const task = {
+    id: Date.now(),
+    name,
+    cat: state.selectedCategory,
+    status: 'pending',
+    proof: null,
+    createdAt: new Date().toISOString()
+  };
+
+  state.tasks.unshift(task);
+  input.value = '';
+  saveState();
+  renderTasks();
+  showToast(`✦ Quest added: "${name}"`, 'info');
+}
+
+function toggleTask(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (!task) return;
+  if (task.status === 'pending') completeTask(id);
+  else {
+    task.status = 'pending';
+    state.points = Math.max(0, state.points - (CAT_POINTS[task.cat] || 100));
+    state.completedCount = Math.max(0, state.completedCount - 1);
+    saveState();
+    renderAll();
+    showToast('Task marked as pending', 'info');
+  }
+}
+
+function completeTask(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (!task || task.status === 'completed') return;
+
+  task.status = 'completed';
+  const pts = CAT_POINTS[task.cat] || 100;
+  const bonusPts = task.proof ? 50 : 0;
+  const total = pts + bonusPts;
+  state.points += total;
+  state.completedCount++;
+  
+  saveState();
+  renderAll();
+  showPointsPopup(total);
+  showToast(`⚡ +${total} pts — Quest complete!`, 'success');
+  
+  // Check all tasks done bonus
+  const pending = state.tasks.filter(t => t.status === 'pending').length;
+  if (pending === 0 && state.tasks.length > 2) {
+    setTimeout(() => {
+      state.points += 200;
+      saveState();
+      renderAll();
+      showPointsPopup(200);
+      showToast('🎉 ALL QUESTS COMPLETE! Bonus +200 pts!', 'success');
+    }, 600);
+  }
+}
+
+function deleteTask(id) {
+  const el = document.querySelector(`[data-id="${id}"]`);
+  if (el) {
+    el.classList.add('removing');
+    setTimeout(() => {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+    }, 400);
+  }
+}
+
+function filterTasks(filter, btn) {
+  state.currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTasks();
+}
+
+function selectCat(el) {
+  document.querySelectorAll('.meta-badge').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  state.selectedCategory = el.dataset.cat;
+}
+
+// ═══════════════════════════════════════════════
+// PROOF UPLOAD
+// ═══════════════════════════════════════════════
+function openUploadModal(taskId) {
+  state.currentProofTaskId = taskId;
+  document.getElementById('uploadPreview').style.display = 'none';
+  document.getElementById('fileInput').value = '';
+  openModal('uploadModal');
+}
+
+function handleFileSelect(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const preview = document.getElementById('uploadPreview');
+    const img = document.getElementById('previewImg');
+    img.src = e.target.result;
+    preview.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function confirmUpload() {
+  const file = document.getElementById('fileInput').files[0];
+  const task = state.tasks.find(t => t.id === state.currentProofTaskId);
+  if (!task) { closeModal('uploadModal'); return; }
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      task.proof = e.target.result;
+      if (task.status !== 'completed') {
+        state.points += 50;
+        showPointsPopup(50);
+        showToast('📸 Proof uploaded! +50 pts', 'success');
+      } else {
+        if (!task.proofRewarded) {
+          state.points += 50;
+          task.proofRewarded = true;
+          showPointsPopup(50);
+          showToast('📸 Proof uploaded! +50 pts', 'success');
+        } else {
+          showToast('📸 Proof updated!', 'info');
+        }
+      }
+      saveState();
+      renderAll();
+    };
+    reader.readAsDataURL(file);
+  } else {
+    showToast('Please select a file first', 'warning');
+    return;
+  }
+  closeModal('uploadModal');
+}
+
+// Drag and drop
+function initDragDrop() {
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor = 'var(--primary)'; });
+  zone.addEventListener('dragleave', () => { zone.style.borderColor = ''; });
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.style.borderColor = '';
+    const dt = e.dataTransfer;
+    if (dt.files.length) {
+      document.getElementById('fileInput').files = dt.files;
+      handleFileSelect({ target: { files: dt.files } });
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// PAYMENT MODAL
+// ═══════════════════════════════════════════════
+function openPaymentModal() { openModal('paymentModal'); }
+
+function selectPayment(type) {
+  state.selectedPayment = type;
+  document.getElementById('payClick').classList.toggle('selected', type === 'click');
+  document.getElementById('payPayme').classList.toggle('selected', type === 'payme');
+}
+
+function confirmPayment() {
+  closeModal('paymentModal');
+  showToast(`💳 Redirecting to ${state.selectedPayment === 'click' ? 'Click' : 'Payme'}… (Demo mode)`, 'warning');
+  
+  // Simulate premium activation after 2s
+  setTimeout(() => {
+    state.isPremium = true;
+    document.getElementById('premiumBanner').classList.add('hidden');
+    document.getElementById('premiumCard').style.display = 'none';
+    saveState();
+    showToast('👑 GoalRank Premium activated! Welcome!', 'success');
+  }, 2000);
+}
+
+// ═══════════════════════════════════════════════
+// MODAL HELPERS
+// ═══════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+function closeBanner() { document.getElementById('premiumBanner').classList.add('hidden'); }
+
+// ═══════════════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════════════
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const icons = { success: '✅', info: 'ℹ️', warning: '⚠️' };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span>${icons[type]}</span> ${message}`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.animation = 'toastOut 0.3s forwards';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+function showPointsPopup(points) {
+  const popup = document.createElement('div');
+  popup.className = 'pts-popup';
+  popup.textContent = `+${points} pts`;
+  
+  const badge = document.getElementById('headerPoints').getBoundingClientRect();
+  popup.style.left = (badge.left + badge.width / 2) + 'px';
+  popup.style.top = (badge.top + window.scrollY) + 'px';
+  document.body.appendChild(popup);
+  setTimeout(() => popup.remove(), 1500);
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.appendChild(document.createTextNode(str));
+  return div.innerHTML;
+}
+
+// ═══════════════════════════════════════════════
+// KEYBOARD SHORTCUT
+// ═══════════════════════════════════════════════
+document.getElementById('taskInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') addTask();
+});
+
+// ═══════════════════════════════════════════════
+// DAILY STREAK — increment on new day
+// ═══════════════════════════════════════════════
+function checkStreak() {
+  const lastDate = localStorage.getItem('goalrank_last_date');
+  const today = new Date().toDateString();
+  if (lastDate !== today) {
+    localStorage.setItem('goalrank_last_date', today);
+    if (state.completedCount > 0) {
+      state.streak++;
+      saveState();
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════
+// START
+// ═══════════════════════════════════════════════
+loadState();
+checkStreak();
+init();
+</script>
+</body>
+</html>
